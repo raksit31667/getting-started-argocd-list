@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: game-2048
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - cluster: test
+            url: https://91CBE04790B312B03F27E37CB07C5626.gr7.ap-southeast-2.eks.amazonaws.com
+  template:
+    metadata:
+      name: '{{cluster}}-game-2048'
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/raksit31667/getting-started-argocd-list
+        targetRevision: HEAD
+        path: 'k8s'
+      destination:
+        server: '{{url}}'
+        namespace: game-2048
+      ignoreDifferences:
+        - group: "apps"
+          kind: "Deployment"
+          jsonPointers:
+          - /spec/replicas
